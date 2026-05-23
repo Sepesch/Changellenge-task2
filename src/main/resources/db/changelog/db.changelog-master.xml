@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="001-create-subscriptions-table" author="app">
+        <createTable tableName="subscriptions">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="service_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cost" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="start_date" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="end_date" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="paused_at" type="TIMESTAMP"/>
+            <column name="cancelled_at" type="TIMESTAMP"/>
+        </createTable>
+        
+        <createIndex indexName="idx_subscriptions_user_id" tableName="subscriptions">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex indexName="idx_subscriptions_status" tableName="subscriptions">
+            <column name="status"/>
+        </createIndex>
+        <createIndex indexName="idx_subscriptions_service_name" tableName="subscriptions">
+            <column name="service_name"/>
+        </createIndex>
+        <createIndex indexName="idx_subscriptions_end_date" tableName="subscriptions">
+            <column name="end_date"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-create-subscription-history-table" author="app">
+        <createTable tableName="subscription_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="subscription_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="from_status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="to_status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(500)"/>
+        </createTable>
+        
+        <createIndex indexName="idx_subscription_history_subscription_id" tableName="subscription_history">
+            <column name="subscription_id"/>
+        </createIndex>
+        <createIndex indexName="idx_subscription_history_changed_at" tableName="subscription_history">
+            <column name="changed_at"/>
+        </createIndex>
+        
+        <addForeignKeyConstraint baseTableName="subscription_history"
+                                 baseColumnNames="subscription_id"
+                                 constraintName="fk_subscription_history_subscription_id"
+                                 referencedTableName="subscriptions"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="003-create-subscription-reminders-table" author="app">
+        <createTable tableName="subscription_reminders">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="subscription_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reminder_date" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sent" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        
+        <createIndex indexName="idx_subscription_reminders_subscription_id" tableName="subscription_reminders">
+            <column name="subscription_id"/>
+        </createIndex>
+        <createIndex indexName="idx_subscription_reminders_user_id" tableName="subscription_reminders">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex indexName="idx_subscription_reminders_sent_reminder_date" tableName="subscription_reminders">
+            <column name="sent"/>
+            <column name="reminder_date"/>
+        </createIndex>
+        
+        <addForeignKeyConstraint baseTableName="subscription_reminders"
+                                 baseColumnNames="subscription_id"
+                                 constraintName="fk_subscription_reminders_subscription_id"
+                                 referencedTableName="subscriptions"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>
